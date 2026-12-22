@@ -860,7 +860,9 @@ class JsonGetter(object):
             head, tail = os.path.splitext(out_json_file)
             if not tail == '.json':
                 out_json_file = head + '.json'
-            with open(out_json_file, 'w') as f:
+            # ensure_ascii=False writes non-ASCII as-is, so the file must be UTF-8 for
+            # JSONToFeatures; the Windows locale default (cp1252) makes it unreadable
+            with codecs.open(out_json_file, 'w', encoding='utf-8') as f:
                 if not 'cls' in kwargs:
                     kwargs['cls'] = RestapiEncoder
                 json.dump(self.json, f, indent=indent, ensure_ascii=False, **kwargs)

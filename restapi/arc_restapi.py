@@ -495,7 +495,8 @@ def create_empty_schema(feature_set, out_fc):
             # this tool has been very buggy in the past :(
             tmp = fs.dump(tmp_json_file(), indent=None)
             arcpy.conversion.JSONToFeatures(tmp, out_fc)
-        except:
+        except Exception as e:
+            print('JSONToFeatures failed for "{}", trying fromEsriJson: {}'.format(out_fc, e))
             # this isn't much better..
             gp = arcpy.geoprocessing._base.Geoprocessor()
 
@@ -503,8 +504,9 @@ def create_empty_schema(feature_set, out_fc):
             arcpy_fs = gp.fromEsriJson(fs.dumps(indent=None))
             arcpy_fs.save(out_fc)
 
-    except:
+    except Exception as e:
         # manually add records with insert cursor, this is SLOW!
+        print('fromEsriJson failed for "{}": {}'.format(out_fc, e))
         print('arcpy conversion failed, manually writing features...')
         outSR = arcpy.SpatialReference(fs.getSR())
         path, fc_name = os.path.split(out_fc)
